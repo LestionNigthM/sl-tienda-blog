@@ -5,7 +5,7 @@ define('RSS_URL', STORE_URL . '/rss');
 define('ADMIN_USER', 'admin');
 // La contraseña del admin solo se guarda como hash bcrypt (nunca en texto plano).
 // Para cambiarla: php -r "echo password_hash('tu-nueva-clave', PASSWORD_DEFAULT), PHP_EOL;"
-define('ADMIN_PASS_HASH', '$2b$12$tVpHQoOWPr9ywRhYOi1Hs.QbmAwCC.P6x1dVyT4.oYLUVcsRpp8YG');
+define('ADMIN_PASS_HASH', '$2y$10$b3M.I2xu8uFPIBS2qlu40up1aztXLs1q4xvidtm7npPm/eEsWQNIm');
 define('ROOT', __DIR__);
 define('CACHE_DIR', ROOT . '/cache');
 define('UPLOAD_DIR', ROOT . '/uploads');
