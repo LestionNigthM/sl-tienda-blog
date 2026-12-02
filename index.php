@@ -22,6 +22,38 @@ try {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/style.css">
+    <style>
+    /* ========== GRUPO LYS ========== */
+    .grupo{margin-top:44px;background:var(--black);color:#f2e9d5;border:1px solid #6d5c33;border-radius:18px;padding:38px 30px 32px;position:relative;box-shadow:var(--shadow)}
+    .grupo::before{content:"";position:absolute;inset:10px;border:1px solid #4a3f24;border-radius:12px;pointer-events:none}
+    .grupo-head{text-align:center;position:relative}
+    .grupo-kicker{letter-spacing:.3em;text-transform:uppercase;font-size:.76rem;color:var(--gold-bright);font-weight:500}
+    .grupo h2{font-size:clamp(1.8rem,4.5vw,2.4rem);font-weight:900;color:#fdf8ec;margin-top:8px}
+    .grupo h2 em{font-style:italic;font-weight:500;color:var(--gold-bright)}
+    .grupo-intro{margin:14px auto 0;max-width:640px;color:#cfc3a6;font-weight:300;font-size:1rem}
+    .grupo-benefits{margin:22px auto 0;max-width:560px;text-align:left;display:grid;gap:10px;position:relative}
+    .grupo-benefits li{list-style:none;color:#f2e9d5;font-weight:300}
+    .grupo-benefits li strong{color:var(--gold-bright);font-weight:600}
+    .grupo-benefits li::before{content:"◆";color:var(--gold);margin-right:10px;font-size:.65rem}
+    .grupo-ctas{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;position:relative}
+    .grupo-note{margin-top:16px;font-size:.88rem;color:#a99a76;font-weight:300;text-align:center;position:relative}
+    @media (max-width:560px){.grupo{padding:30px 16px 26px}}
+    /* ========== PREGUNTAS FRECUENTES ========== */
+    .faq{margin-top:56px}
+    .faq-head{text-align:center}
+    .faq-head h2{font-size:clamp(1.7rem,4vw,2.3rem);font-weight:700}
+    .faq-head .rule{width:72px;height:2px;background:var(--gold);margin:14px auto 0;border-radius:2px}
+    .faq-head p{margin-top:12px;color:var(--ink-soft);font-weight:300}
+    .faq-list{margin-top:28px;display:grid;gap:12px}
+    .faq-item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+    .faq-item summary{cursor:pointer;list-style:none;padding:18px 22px;font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .faq-item summary::-webkit-details-marker{display:none}
+    .faq-item summary::after{content:"+";color:var(--gold);font-size:1.4rem;font-weight:700;flex-shrink:0;line-height:1}
+    .faq-item[open ] summary::after{content:"–"}
+    .faq-item summary:hover{color:var(--gold-deep)}
+    .faq-item p{padding:0 22px 20px;color:var(--ink-soft);font-weight:300}
+    .faq-item p a{color:var(--gold-deep)}
+    </style>
 </head>
 <body>
     <header class="top">
@@ -262,6 +294,59 @@ try {
                 <a href="<?= RSS_URL ?>" target="_blank" rel="noopener">RSS público</a>
                 · Se actualiza cada 6 horas.
             </p>
+        </section>
+
+        <section class="grupo" id="grupo" aria-labelledby="grupo-title">
+            <div class="grupo-head">
+                <p class="grupo-kicker">Grupo oficial · Second Life</p>
+                <h2 id="grupo-title">Únete al grupo <em>LYS</em></h2>
+                <p class="grupo-intro">Los miembros del grupo LYS compran en la tienda del mundo con 50% de descuento. El descuento solo aplica en el mundo: en Marketplace el precio es completo para todos.</p>
+            </div>
+            <ul class="grupo-benefits">
+                <li><strong>LYS0006 Christmas Plaid Set:</strong> de L$150 a L$75 para miembros del grupo</li>
+                <li><strong>LYS Christmas Hug Plushie:</strong> de L$200 a L$100 para miembros del grupo</li>
+                <li><strong>Regalos exclusivos</strong> solo para el grupo</li>
+                <li><strong>Avisos del Advent y novedades</strong> de la tienda</li>
+            </ul>
+            <div class="grupo-ctas">
+                <a class="btn btn-gold" href="secondlife:///app/group/93e483df-4057-6535-104a-8268345540cf/about">Unirse al grupo LYS</a>
+                <a class="btn btn-ghost" href="http://maps.secondlife.com/secondlife/Zurich%20Hillside/232/117/1502" target="_blank" rel="noopener">Visitar la tienda en el mundo</a>
+            </div>
+            <p class="grupo-note">El botón de unirse se abre dentro de Second Life.</p>
+        </section>
+
+        <section class="faq" id="preguntas" aria-labelledby="faq-title">
+            <div class="faq-head">
+                <h2 id="faq-title">Preguntas frecuentes</h2>
+                <div class="rule"></div>
+                <p>Lo que más nos preguntan las compradoras, en corto.</p>
+            </div>
+            <div class="faq-list">
+                <details class="faq-item">
+                    <summary>¿Cómo compro?</summary>
+                    <p>Puedes comprar en la <a href="<?= STORE_URL ?>" target="_blank" rel="noopener">tienda del Marketplace</a> o en la <a href="http://maps.secondlife.com/secondlife/Zurich%20Hillside/232/117/1502" target="_blank" rel="noopener">tienda del mundo, en Zurich Hillside</a>. En los dos casos se paga en L$ (lindens).</p>
+                </details>
+                <details class="faq-item">
+                    <summary>¿Cómo funciona el descuento del grupo?</summary>
+                    <p>El 50% de descuento es solo para miembros del grupo LYS y solo en la tienda del mundo. En Marketplace el precio es completo para todos.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>¿Para qué cuerpos es cada prenda?</summary>
+                    <p>Cada tarjeta del catálogo muestra los cuerpos para los que sirve la prenda, y arriba del catálogo tienes el filtro por cuerpo para ver solo lo que te queda.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>¿Cómo uso el HUD de colores?</summary>
+                    <p>Ponte la prenda y el HUD, y toca el botón del color que quieres. Algunos productos traen un HUD por partes, con botones separados para el top, la falda y las demás piezas.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>¿Perdí mi compra, cómo la recupero?</summary>
+                    <p>Las compras del Marketplace tienen reentrega automática desde tu historial de compras. Si algo falla, escríbele a MerryNM dentro de Second Life.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>¿Cómo funcionan los regalos del Advent?</summary>
+                    <p>Del 13 al 24 de diciembre hay un regalo gratis cada día en el árbol de Adviento de la tienda del mundo: un regalo por avatar y solo ese día. Los regalos que se pierdan se venden después en la tienda a L$25 cada uno.</p>
+                </details>
+            </div>
         </section>
 
         <?php if ($latestPosts): ?>
