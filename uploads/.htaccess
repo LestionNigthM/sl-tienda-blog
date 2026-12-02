@@ -1,0 +1,8 @@
+# No ejecutar PHP ni scripts en la carpeta de subidas
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<FilesMatch "\.(php|phtml|phar|cgi|pl|py|sh)$">
+    Require all denied
+</FilesMatch>
+Options -ExecCGI

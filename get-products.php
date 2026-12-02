@@ -1,8 +1,16 @@
 <?php
 declare(strict_types=1);
-ini_set('display_errors', '1');
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
 error_reporting(E_ALL);
 set_time_limit(180);
+
+// Cabeceras de seguridad (este endpoint no carga config.php)
+if (!headers_sent()) {
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: no-referrer-when-downgrade');
+}
 
 $STORE_ID = '252016';
 
@@ -19,12 +27,21 @@ class FileCache
     {
         $file = $this->dir . md5($key) . '.cache';
         if (!file_exists($file)) return null;
-        if (time() - filemtime($file) > $this->ttl) { @unlink($file); return null; }
-        return unserialize((string)file_get_contents($file));
+        if (time() - filemtime($file) > $this->ttl) return null;
+        $data = json_decode((string)file_get_contents($file), true);
+        return is_array($data) ? $data : null;
+    }
+    // Devuelve el caché aunque esté vencido (para servirlo si el scrapeo falla)
+    public function getStale(string $key): mixed
+    {
+        $file = $this->dir . md5($key) . '.cache';
+        if (!file_exists($file)) return null;
+        $data = json_decode((string)file_get_contents($file), true);
+        return is_array($data) ? $data : null;
     }
     public function set(string $key, mixed $data): void
     {
-        file_put_contents($this->dir . md5($key) . '.cache', serialize($data), LOCK_EX);
+        file_put_contents($this->dir . md5($key) . '.cache', json_encode($data), LOCK_EX);
     }
 }
 
@@ -34,6 +51,19 @@ class FileCache
 class SLMarketplaceClient
 {
     private const BASE = 'https://marketplace.secondlife.com';
+    private ?array $preciosManuales = null;
+
+    // Precios manuales: se cargan una sola vez por petición
+    private function preciosManuales(): array
+    {
+        if ($this->preciosManuales === null) {
+            $path = __DIR__ . '/precios.json';
+            $this->preciosManuales = is_file($path)
+                ? (json_decode((string)file_get_contents($path), true) ?? [])
+                : [];
+        }
+        return $this->preciosManuales;
+    }
 
     public function __construct(
         private string $storeId,
@@ -65,6 +95,10 @@ class SLMarketplaceClient
                 $products = $this->enrichWithPrices($products, 6);
             }
             $this->cache->set($cacheKey, $products);
+        } else {
+            // Si el scrapeo falló, servir el caché anterior aunque esté vencido
+            $stale = $this->cache->getStale($cacheKey);
+            if (is_array($stale)) return array_slice($stale, 0, $limit);
         }
 
         return array_slice($products, 0, $limit);
@@ -148,15 +182,8 @@ if (preg_match('/\/(\d+)(?:\/?|\?.*)$/', $path, $m)) {
     $productId = $m2[1];
 }
 
-            // Cargar precios manuales si existen
-            $preciosManuales = [];
-            $jsonPreciosPath = __DIR__ . '/precios.json';
-            if (is_file($jsonPreciosPath)) {
-                $preciosManuales = json_decode(file_get_contents($jsonPreciosPath), true) ?? [];
-            }
-
             // Asignar precio: 1. Del JSON manual, 2. Si no, L$ ---
-            $price = $preciosManuales[$productId] ?? 'L$ ---';
+            $price = $this->preciosManuales()[$productId] ?? 'L$ ---';
 
             $seen[$path] = [
                 'title' => html_entity_decode($title, ENT_QUOTES, 'UTF-8'),
@@ -301,7 +328,8 @@ try {
     echo json_encode($payload, JSON_UNESCAPED_UNICODE);
 
 } catch (Throwable $e) {
+    error_log('get-products.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['error' => $e->getMessage(), 'items' => []]);
+    echo json_encode(['error' => 'No se pudieron cargar los productos. Inténtalo más tarde.', 'items' => []]);
 }
 exit;

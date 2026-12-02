@@ -1,0 +1,8 @@
+# Archivos generados o sensibles: no van al repositorio
+cache/*
+!cache/.htaccess
+datos/*.sqlite
+!datos/.htaccess
+uploads/*
+!uploads/.htaccess
+*.cache

@@ -8,6 +8,17 @@ set -euo pipefail
 ROOT="$(pwd)"
 echo "📦 Creando proyecto en: $ROOT"
 
+# Protección: no sobrescribir un proyecto que ya existe (hay archivos nuevos
+# —tema claro, get-products.php, precios.json— que este generador no conoce).
+# Para regenerar a propósito, corre: ./setup.sh --force
+FORCE=0
+if [ "${1:-}" = "--force" ]; then FORCE=1; fi
+if [ "$FORCE" -eq 0 ] && { [ -e "$ROOT/config.php" ] || [ -e "$ROOT/index.php" ] || [ -e "$ROOT/admin/login.php" ]; }; then
+  echo "⚠️  Ya hay archivos del proyecto en: $ROOT"
+  echo "   No se sobrescribió nada. Si de verdad quieres regenerarlo, corre: $0 --force"
+  exit 1
+fi
+
 mkdir -p includes assets admin cache uploads datos
 echo "✅ Carpetas creadas."
 

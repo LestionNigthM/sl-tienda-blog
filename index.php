@@ -158,6 +158,9 @@ async function loadProducts() {
   }
 }
 
+// Escapa texto antes de meterlo con innerHTML (evita que un título rompa el HTML)
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 function renderGrid(items) {
   const grid = document.getElementById('lys-store-grid');
   grid.classList.remove('loading');
@@ -169,12 +172,12 @@ function renderGrid(items) {
   }
 
   grid.innerHTML = items.map(item => `
-    <a href="${item.url}" target="_blank" rel="noopener" role="listitem"
+    <a href="${esc(item.url)}" target="_blank" rel="noopener" role="listitem"
        style="text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;background:var(--panel);transition:transform .25s,border-color .25s,box-shadow .25s;">
-      <img src="${item.image}" alt="${item.title.replace(/"/g, '&quot;')}" style="width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--bg);" loading="lazy">
+      <img src="${esc(item.image)}" alt="${esc(item.title)}" style="width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--bg);" loading="lazy">
       <div class="card-body" style="padding:12px;display:flex;flex-direction:column;flex:1;">
-        <h4 style="margin:0 0 8px;font-size:14px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${item.title}</h4>
-        <span class="price" style="font-weight:700;color:var(--ambar);font-size:15px;margin-top:auto;">${item.price || 'L$ ---'}</span>
+        <h4 style="margin:0 0 8px;font-size:14px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(item.title)}</h4>
+        <span class="price" style="font-weight:700;color:var(--ambar);font-size:15px;margin-top:auto;">${item.price ? esc(item.price) : 'L$ ---'}</span>
       </div>
     </a>
   `).join('');
