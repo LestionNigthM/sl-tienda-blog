@@ -65,6 +65,75 @@ class SLMarketplaceClient
         return $this->preciosManuales;
     }
 
+    // Familias de cuerpo para el filtro, en el orden en que se muestran
+    public const BODY_FAMILIES = ['Maitreya', 'LaraX', 'Legacy', 'Reborn', 'Kupra', 'Waifu', 'NHumana'];
+
+    // Datos verificados de cuerpos (cuerpos.json): mandan sobre el scraper
+    private ?array $cuerpos = null;
+    private ?string $cuerposHash = null;
+
+    private function cuerpos(): array
+    {
+        if ($this->cuerpos === null) {
+            $path = __DIR__ . '/cuerpos.json';
+            $raw = is_file($path) ? (string)file_get_contents($path) : '';
+            $this->cuerposHash = md5($raw);
+            $decoded = json_decode($raw, true);
+            $this->cuerpos = is_array($decoded) ? $decoded : [];
+        }
+        return $this->cuerpos;
+    }
+
+    // Hash del contenido de cuerpos.json: si Javier lo edita, el caché
+    // de productos se invalida solo (si no, tardaría 6 horas en notarse).
+    private function cuerposHash(): string
+    {
+        $this->cuerpos();
+        return $this->cuerposHash ?? '';
+    }
+
+    // Detecta familias de cuerpo en un texto (título, slug o descripción),
+    // sin inventar nada: solo lo que el texto menciona.
+    // 'Perky' es variante de Legacy y 'Lara' es el cuerpo Maitreya Lara;
+    // 'Petite' es variante (Maitreya Petite o LaraX Petite) y no crea
+    // familia por sí sola.
+    public static function detectarCuerpos(string $text): array
+    {
+        $has = static function (string $word) use ($text): bool {
+            return preg_match('/\b' . preg_quote($word, '/') . '\b/iu', $text) === 1;
+        };
+        $found = [];
+        if ($has('larax')) $found[] = 'LaraX';
+        if ($has('maitreya') || $has('lara')) $found[] = 'Maitreya';
+        if ($has('legacy') || $has('perky')) $found[] = 'Legacy';
+        if ($has('reborn') || $has('ebody')) $found[] = 'Reborn';
+        if ($has('kupra')) $found[] = 'Kupra';
+        if ($has('waifu')) $found[] = 'Waifu';
+        if ($has('nhumana')) $found[] = 'NHumana';
+        $order = array_flip(self::BODY_FAMILIES);
+        usort($found, static fn($a, $b) => $order[$a] <=> $order[$b]);
+        return array_values(array_unique($found));
+    }
+
+    // Aplica cuerpos.json: si el archivo dice algo de un producto, manda el archivo.
+    private function aplicarCuerpos(array $products): array
+    {
+        $cuerpos = $this->cuerpos();
+        foreach ($products as $i => $p) {
+            $id = (string)($p['id'] ?? '');
+            if ($id === '' || !isset($cuerpos[$id]) || !is_array($cuerpos[$id])) continue;
+            $entry = $cuerpos[$id];
+            if (!empty($entry['universal'])) {
+                $products[$i]['bodies'] = [];
+                $products[$i]['universal'] = true;
+            } elseif (isset($entry['bodies']) && is_array($entry['bodies'])) {
+                $products[$i]['bodies'] = array_values(array_intersect(self::BODY_FAMILIES, $entry['bodies']));
+                $products[$i]['universal'] = false;
+            }
+        }
+        return $products;
+    }
+
     public function __construct(
         private string $storeId,
         private FileCache $cache,
@@ -73,7 +142,7 @@ class SLMarketplaceClient
 
     public function getProducts(int $limit = 48, int $maxPages = 1, bool $withPrices = false): array
     {
-        $cacheKey = "sl_products_store_{$this->storeId}";
+        $cacheKey = "sl_products_store_{$this->storeId}_" . $this->cuerposHash();
         $cached = $this->cache->get($cacheKey);
         if (is_array($cached)) return array_slice($cached, 0, $limit);
 
@@ -92,8 +161,10 @@ class SLMarketplaceClient
 
         if ($products) {
             if ($withPrices) {
-                $products = $this->enrichWithPrices($products, 6);
+                $products = $this->enrichWithDetails($products);
             }
+            // cuerpos.json manda sobre lo extraído por el scraper
+            $products = $this->aplicarCuerpos($products);
             $this->cache->set($cacheKey, $products);
         } else {
             // Si el scrapeo falló, servir el caché anterior aunque esté vencido
@@ -186,10 +257,15 @@ if (preg_match('/\/(\d+)(?:\/?|\?.*)$/', $path, $m)) {
             $price = $this->preciosManuales()[$productId] ?? 'L$ ---';
 
             $seen[$path] = [
-                'title' => html_entity_decode($title, ENT_QUOTES, 'UTF-8'),
-                'url'   => self::BASE . $path,
-                'image' => $image,
-                'price' => $price,
+                'id'        => $productId,
+                'title'     => html_entity_decode($title, ENT_QUOTES, 'UTF-8'),
+                'url'       => self::BASE . $path,
+                'image'     => $image,
+                'price'     => $price,
+                // Cuerpos mencionados en el título o en el slug. El scraper
+                // no inventa nada: cuerpos.json puede corregirlos después.
+                'bodies'    => self::detectarCuerpos($title . ' ' . $path),
+                'universal' => false,
             ];
         }
 
@@ -198,12 +274,21 @@ if (preg_match('/\/(\d+)(?:\/?|\?.*)$/', $path, $m)) {
 
     public function getProductDetail(string $productUrl): ?array
     {
-        $cacheKey = 'sl_product_' . md5($productUrl);
+        $cacheKey = 'sl_product_v2_' . md5($productUrl);
         $cached = $this->cache->get($cacheKey);
         if (is_array($cached)) return $cached;
 
-        $html = $this->httpGet($productUrl);
+        // La ficha de detalle se pide en su forma /p/ (la /s/ redirige y
+        // desde algunos servidores no responde bien).
+        $detailUrl = preg_replace('#/s/([^/]+)/(\d+)#', '/p/$1/$2', $productUrl) ?? $productUrl;
+        $html = $this->httpGet($detailUrl);
         if ($html === null) return null;
+
+        // El Marketplace a veces devuelve a los robots la ficha de OTRO
+        // producto: solo confiamos en la página si su <title> o su <h1>
+        // menciona este producto. Si no, no usamos nada de ella (ni el
+        // precio, que sería el del otro producto).
+        if (!$this->paginaEsDelProducto($html, $productUrl)) return null;
 
         // og:title para título bonito
         $title = null;
@@ -218,17 +303,45 @@ if (preg_match('/\/(\d+)(?:\/?|\?.*)$/', $path, $m)) {
             $price = 'L$ ' . $m[1];
         }
 
-        $result = ['price' => $price, 'title' => $title];
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+        $result = ['price' => $price, 'title' => $title, 'bodies' => self::detectarCuerpos($text)];
         $this->cache->set($cacheKey, $result);
         return $result;
     }
 
-    private function enrichWithPrices(array $products, int $limit): array
+    // ¿La página descargada es de verdad este producto? El <title> o el
+    // primer <h1> debe contener las primeras palabras del slug.
+    private function paginaEsDelProducto(string $html, string $productUrl): bool
     {
-        foreach (array_slice($products, 0, $limit, true) as $i => $product) {
+        if (!preg_match('#/([A-Za-z0-9-]+)/\d+#', $productUrl, $sm)) return false;
+        $tokens = preg_split('/-+/', $sm[1], -1, PREG_SPLIT_NO_EMPTY);
+        $token = implode(' ', array_slice($tokens ?: [], 0, 2));
+        if ($token === '') return false;
+
+        $haystack = '';
+        if (preg_match('/<title[^>]*>(.*?)<\/title>/is', $html, $m)) {
+            $haystack .= ' ' . html_entity_decode(strip_tags($m[1]), ENT_QUOTES, 'UTF-8');
+        }
+        if (preg_match('/<h1[^>]*>(.*?)<\/h1>/is', $html, $m)) {
+            $haystack .= ' ' . html_entity_decode(strip_tags($m[1]), ENT_QUOTES, 'UTF-8');
+        }
+        return mb_stripos($haystack, $token) !== false;
+    }
+
+    // Trae la ficha de detalle de cada producto: corrige el precio y
+    // extrae los cuerpos de la descripción. Si la ficha no carga (o no
+    // es la del producto), se queda lo del listado y lo de cuerpos.json.
+    private function enrichWithDetails(array $products): array
+    {
+        foreach ($products as $i => $product) {
             $detail = $this->getProductDetail($product['url']);
             if ($detail !== null) {
-                $products[$i]['price'] = $detail['price'];
+                if (!empty($detail['price'])) {
+                    $products[$i]['price'] = $detail['price'];
+                }
+                if (!empty($detail['bodies'])) {
+                    $products[$i]['bodies'] = $detail['bodies'];
+                }
             }
             usleep(300000);
         }
@@ -255,7 +368,10 @@ if (preg_match('/\/(\d+)(?:\/?|\?.*)$/', $path, $m)) {
                 CURLOPT_TIMEOUT        => 15,
                 CURLOPT_CONNECTTIMEOUT => 10,
                 CURLOPT_USERAGENT      => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
-                CURLOPT_HTTPHEADER     => ['Accept-Language: en-US,en;q=0.9'],
+                CURLOPT_HTTPHEADER     => [
+                    'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+                    'Accept-Language: en-US,en;q=0.9',
+                ],
             ]);
             $body = curl_exec($ch);
             $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -267,6 +383,7 @@ if (preg_match('/\/(\d+)(?:\/?|\?.*)$/', $path, $m)) {
             'method'          => 'GET',
             'timeout'         => 20,
             'header'          => "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36\r\n"
+                               . "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\r\n"
                                . "Accept-Language: en-US,en;q=0.9\r\n",
             'follow_location' => 1,
             'max_redirects'   => 5,

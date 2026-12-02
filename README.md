@@ -4,6 +4,19 @@ Blog sencillo en PHP para la tienda LYS: vitrina automática de productos del
 Marketplace de Second Life, blog con entradas y comentarios moderados, y panel
 de administración.
 
+## Diseño
+
+El aspecto es el de lysstore.net: tipografías Playfair Display (titulares)
+y Jost (texto), paleta crema y dorado con secciones negras, y modo oscuro
+automático según el sistema. La página principal incluye la sección del
+calendario "LYS 12 Days of Christmas" (13–24 de diciembre de 2026) con sus
+fotos en `assets/advent-*.jpg` y las de los regalos que son productos
+(`assets/lys0005.jpg`, `lys0006.jpg`, `lys0007.jpg`).
+
+> Ojo: `setup.sh` es el generador original del proyecto y todavía genera el
+> diseño viejo. No lo corras sobre esta versión (se niega a sobrescribir
+> salvo con `--force`); si lo corres con `--force`, restaura el diseño viejo.
+
 ## Requisitos
 
 - PHP 8 o superior
@@ -20,6 +33,11 @@ de administración.
    (usuario: `admin`) y cambia la contraseña con los pasos de abajo.
 4. En `precios.json` puedes poner los precios manuales de los productos por su
    ID del Marketplace (los que no estén ahí muestran `L$ ---`).
+5. En `cuerpos.json` van los cuerpos que admite cada producto, por su ID del
+   Marketplace (el mismo de `precios.json`): si un producto está ahí, esos
+   datos mandan sobre lo que el scraper detecta solo del título. Con
+   `"universal": true` el producto aparece en todos los filtros de cuerpo
+   (diademas, peluches). Si editas el archivo, el caché se invalida solo.
 
 ## Cambiar la contraseña del admin
 
@@ -44,6 +62,8 @@ la clave en texto plano, solo el hash.
 - `index.php` — vitrina de productos del Marketplace
 - `blog.php` y `post.php` — blog y entradas con comentarios
 - `get-products.php` — trae los productos del Marketplace (con caché)
+- `cuerpos.json` — cuerpos verificados por producto (filtro por cuerpo)
+- `precios.json` — precios manuales por ID del Marketplace
 - `sl-products.php` — lo mismo vía RSS (alternativo)
 - `admin/` — panel: entradas, comentarios, login
 - `includes/db.php` — base de datos SQLite

@@ -1,0 +1,45 @@
+{
+  "_nota": "Claves = ID numérico del producto en el Marketplace (el mismo que usa precios.json). Si un producto está aquí, estos datos mandan sobre lo que extrae el scraper. 'universal' = sirve para todos los cuerpos (accesorios, peluches). 'variants' son variantes (Petite, Perky) y no crean filtro propio.",
+  "28920828": {
+    "bodies": [
+      "Maitreya",
+      "LaraX",
+      "Legacy",
+      "Reborn",
+      "Waifu",
+      "NHumana"
+    ],
+    "nombre": "LYS0005 Long Strapless Dress",
+    "universal": false,
+    "variants": [
+      "Petite",
+      "Perky"
+    ]
+  },
+  "28922829": {
+    "bodies": [
+      "Maitreya",
+      "Legacy",
+      "Reborn",
+      "Kupra"
+    ],
+    "nombre": "LYS0006 Christmas Plaid Set",
+    "universal": false,
+    "variants": [
+      "Petite",
+      "Perky"
+    ]
+  },
+  "28937593": {
+    "bodies": [],
+    "nombre": "LYS0007 Christmas Reindeer Headband",
+    "universal": true,
+    "variants": []
+  },
+  "28940583": {
+    "bodies": [],
+    "nombre": "LYS Christmas Hug Plushie",
+    "universal": true,
+    "variants": []
+  }
+}
