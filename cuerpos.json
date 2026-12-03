@@ -1,5 +1,21 @@
 {
   "_nota": "Claves = ID numérico del producto en el Marketplace (el mismo que usa precios.json). Si un producto está aquí, estos datos mandan sobre lo que extrae el scraper. 'universal' = sirve para todos los cuerpos (accesorios, peluches). 'variants' son variantes (Petite, Perky) y no crean filtro propio.",
+  "28906614": {
+    "bodies": [
+      "Maitreya",
+      "LaraX",
+      "Legacy",
+      "Reborn",
+      "Waifu"
+    ],
+    "nombre": "LYS0004 Floral Mini Dress",
+    "universal": false,
+    "variants": [
+      "Petite",
+      "Perky",
+      "Juicy"
+    ]
+  },
   "28920828": {
     "bodies": [
       "Maitreya",
