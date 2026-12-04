@@ -32,7 +32,9 @@ fotos en `assets/advent-*.jpg` y las de los regalos que son productos
 3. Entra al panel de administración en `tu-sitio.com/admin/login.php`
    (usuario: `admin`) y cambia la contraseña con los pasos de abajo.
 4. En `precios.json` puedes poner los precios manuales de los productos por su
-   ID del Marketplace (los que no estén ahí muestran `L$ ---`).
+   ID del Marketplace (los que no estén ahí muestran `L$ ---`). También
+   puedes editarlos desde el panel: **Precios** en el menú del admin
+   (`admin/precios.php`), sin tocar el archivo a mano.
 5. En `cuerpos.json` van los cuerpos que admite cada producto, por su ID del
    Marketplace (el mismo de `precios.json`): si un producto está ahí, esos
    datos mandan sobre lo que el scraper detecta solo del título. Con
@@ -67,7 +69,7 @@ la clave en texto plano, solo el hash.
 - `cuerpos.json` — cuerpos verificados por producto (filtro por cuerpo)
 - `precios.json` — precios manuales por ID del Marketplace
 - `sl-products.php` — lo mismo vía RSS (alternativo)
-- `admin/` — panel: entradas, comentarios, login, editor de cuerpos
+- `admin/` — panel: entradas, comentarios, login, editor de cuerpos y precios
 - `includes/db.php` — base de datos SQLite
 - `assets/style.css` — estilos
 - `datos/` — base de datos (protegida, no accesible por web)
