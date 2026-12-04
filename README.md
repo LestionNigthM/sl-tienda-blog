@@ -38,6 +38,8 @@ fotos en `assets/advent-*.jpg` y las de los regalos que son productos
    datos mandan sobre lo que el scraper detecta solo del título. Con
    `"universal": true` el producto aparece en todos los filtros de cuerpo
    (diademas, peluches). Si editas el archivo, el caché se invalida solo.
+   También puedes editarlo con casillas desde el panel: **Cuerpos** en el
+   menú del admin (`admin/cuerpos.php`), sin tocar el archivo a mano.
 
 ## Cambiar la contraseña del admin
 
@@ -65,7 +67,7 @@ la clave en texto plano, solo el hash.
 - `cuerpos.json` — cuerpos verificados por producto (filtro por cuerpo)
 - `precios.json` — precios manuales por ID del Marketplace
 - `sl-products.php` — lo mismo vía RSS (alternativo)
-- `admin/` — panel: entradas, comentarios, login
+- `admin/` — panel: entradas, comentarios, login, editor de cuerpos
 - `includes/db.php` — base de datos SQLite
 - `assets/style.css` — estilos
 - `datos/` — base de datos (protegida, no accesible por web)
